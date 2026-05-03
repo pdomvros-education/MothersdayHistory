@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="Mother Dearest...">
+    <meta property="og:description" content="Επιστολές Επιφανών Ανδρών/Γυναικών στις Μητέρες τους. / Letters of Eminent Men/Women to their Mothers.">
+    <meta property="og:image" content="image.png">
+    <meta property="og:type" content="website">
+
+    <title>Mother Dearest...</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,700;1,400;1,500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brick-red: #4A3022; 
+            --dark-brick: #2B1C13;
+            --gold: #D4AF37;
+            --light-gold: #F4D03F;
+            --parchment: #FDF5E6;
+            --text-dark: #2C1810;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-family: 'EB Garamond', serif;
+            background-color: var(--dark-brick);
+            color: var(--parchment);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* Fixed background ώστε να φαίνεται σε όλες τις σελίδες στην οθόνη */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: url('image.png');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.15;
+            z-index: -1;
+        }
+
+        .logo {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 80px;
+            height: auto;
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--gold);
+        }
+
+        header {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            border-bottom: 2px solid var(--gold);
+            width: 80%;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: 3em;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        h2 {
+            font-family: 'EB Garamond', serif;
+            color: var(--light-gold);
+            font-size: 1.5em;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            width: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #lang-screen, #game-screen, #card-screen {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #lang-screen.active, #game-screen.active, #card-screen.active {
+            display: flex;
+            animation: fadeIn 0.8s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn {
+            background-color: var(--brick-red);
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            padding: 15px 30px;
+            font-size: 1.3em;
+            font-family: 'Cinzel', serif;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+            margin: 10px;
+            text-transform: none; 
+        }
+
+        .btn:hover {
+            background-color: #A03B2B;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px var(--gold);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .instructions {
+            background-color: rgba(212, 175, 55, 0.15);
+            border: 1px solid var(--gold);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        .useful-lang-box {
+            display: none;
+            background-color: var(--parchment);
+            color: var(--text-dark);
+            border: 3px dashed var(--brick-red);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 1.1em;
+            line-height: 1.6;
+            text-align: left;
+            width: 100%;
+            box-sizing: border-box;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .useful-lang-box.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid var(--gold);
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            background: conic-gradient(
+                var(--brick-red) 0deg 60deg,
+                var(--dark-brick) 60deg 120deg,
+                #6B241A 120deg 180deg,
+                var(--brick-red) 180deg 240deg,
+                var(--dark-brick) 240deg 300deg,
+                #6B241A 300deg 360deg
+            );
+            transition: transform 3s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid var(--light-gold);
+            z-index: 10;
+        }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background-color: var(--gold);
+            border-radius: 50%;
+            border: 3px solid var(--dark-brick);
+            z-index: 5;
+        }
+
+        #result-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3em; 
+            color: var(--light-gold);
+            margin-top: 20px;
+            padding: 10px 20px;
+            border: 2px solid var(--gold);
+            cursor: pointer;
+            visibility: hidden;
+            background-color: rgba(0,0,0,0.6);
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        #result-name:hover {
+            background-color: var(--brick-red);
+            color: #fff;
+        }
+
+        .card {
+            background-color: rgba(253, 245, 230, 0.95);
+            color: var(--text-dark);
+            width: 100%;
+            padding: 40px;
+            border-radius: 10px;
+            border: 5px solid var(--gold);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            text-align: justify;
+            line-height: 1.6;
+            font-size: 1.25em;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .card-header {
+            font-family: 'Cinzel', serif;
+            color: var(--brick-red);
+            border-bottom: 2px solid var(--brick-red);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.8em;
+        }
+
+        .event-section {
+            background-color: rgba(212, 175, 55, 0.15);
+            border-left: 5px solid var(--brick-red);
+            padding: 15px 20px;
+            margin-top: 20px;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .event-title {
+            font-family: 'Cinzel', serif;
+            color: var(--brick-red);
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .useful-lang-box {
+            display: none;
+            background-color: rgba(255, 255, 255, 0.7);
+            color: var(--text-dark);
+            border: 2px dashed var(--brick-red);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 0.95em;
+            line-height: 1.6;
+            text-align: left;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .useful-lang-box.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        footer {
+            background-color: rgba(0, 0, 0, 0.8);
+            color: var(--gold);
+            text-align: center;
+            padding: 20px;
+            width: 100%;
+            font-size: 1.1em;
+            border-top: 2px solid var(--gold);
+            margin-top: auto;
+        }
+
+        .footer-content { display: none; }
+        .footer-content.active { display: block; }
+
+        /* --- ΚΑΘΑΡΗ ΕΚΤΥΠΩΣΗ --- */
+        @media print {
+            body::before, .logo, header, footer, #lang-screen, #game-screen, .nav-buttons, #useful-lang-btn {
+                display: none !important; /* Εξαφανίζει το image.png και τα κουμπιά */
+            }
+            body {
+                background-color: white !important; 
+                color: black !important;
+            }
+            .main-container {
+                display: block;
+                padding: 0;
+            }
+            #card-screen {
+                display: block !important;
+            }
+            .card {
+                background-color: white !important;
+                border: 2px solid black !important;
+                box-shadow: none !important;
+                width: 100%;
+                margin: 0;
+                padding: 20px;
+                break-inside: avoid;
+                color: black !important;
+            }
+            .card-header, .event-title, #card-task {
+                color: black !important;
+                border-color: black !important;
+            }
+            .event-section {
+                background-color: transparent !important; 
+                border-left: 2px solid black !important;
+            }
+            
+            /* Το Useful Language Box τυπώνεται καθαρά */
+            .useful-lang-box {
+                display: block !important;
+                background-color: white !important;
+                border: 2px dashed black !important;
+                color: black !important;
+                break-inside: avoid;
+            }
+            .useful-lang-box h3 {
+                color: black !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <img src="logo.png" alt="Logo" class="logo">
+
+    <header>
+        <h1 id="main-title">Mother Dearest...</h1>
+        <h2 id="sub-title">Επιστολές Επιφανών Ανδρών/Γυναικών στις Μητέρες τους. / Letters of Eminent Men/Women to their Mothers.</h2>
+    </header>
+
+    <div class="main-container">
+        
+        <div id="lang-screen" class="active">
+            <h3 style="font-family: 'EB Garamond', serif; color: var(--gold); font-size: 2.2em; font-weight: bold; text-shadow: 1px 1px 2px black;">Select Language / Επιλογή Γλώσσας</h3>
+            <div>
+                <button class="btn" style="font-family: 'EB Garamond', serif; font-weight: bold;" onclick="startGame('en')">English</button>
+                <button class="btn" style="font-family: 'EB Garamond', serif; font-weight: bold;" onclick="startGame('el')">Ελληνικά</button>
+            </div>
+        </div>
+
+        <div id="game-screen">
+            <div id="dynamic-instructions" class="instructions"></div>
+            
+            <div class="wheel-container">
+                <div class="pointer"></div>
+                <div class="wheel" id="wheel"></div>
+                <div class="wheel-center"></div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn" id="spin-btn" onclick="spinWheel()">SPIN</button>
+                <button class="btn" id="home-btn-1" onclick="goHome()">HOME</button>
+            </div>
+            
+            <div id="result-name" onclick="showCard()"></div>
+        </div>
+
+        <div id="card-screen">
+            <div class="card" id="role-card">
+                <h2 id="card-title" class="card-header"></h2>
+                <div id="card-rel"></div>
+                
+                <div class="event-section">
+                    <div class="event-title" id="card-event-title"></div>
+                    <div id="card-event-text"></div>
+                </div>
+
+                <div id="card-task" style="font-style: italic; margin-top: 20px; border-top: 1px solid var(--brick-red); padding-top: 10px; font-weight: bold;"></div>
+
+                <button class="btn" id="useful-lang-btn" onclick="toggleUsefulLang()" style="display: block; margin: 20px auto 0; font-size: 1.1em; padding: 10px 20px;"></button>
+                <div id="useful-lang-box" class="useful-lang-box"></div>
+            </div>
+
+            <br>
+            <div class="nav-buttons">
+                <button class="btn" id="back-btn" onclick="goBack()">Back</button>
+                <button class="btn" id="home-btn-2" onclick="goHome()">Home</button>
+                <button class="btn" id="print-btn" onclick="triggerPrint()">Print to PDF</button>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <div id="footer-en" class="footer-content active">
+            Panagiotis Domvros, English & Drama Teacher, I.C.T Trainer, Principal of 1st Middle School of Pylea
+        </div>
+        <div id="footer-el" class="footer-content">
+            Παναγιώτης Δόμβρος, Εκπαιδευτικός Αγγλικής Γλώσσας - Θεατρολόγος, Επιμορφωτής Τ.Π.Ε, Διευθυντής 1ου Γυμνασίου Πυλαίας
+        </div>
+    </footer>
+
+    <script>
+const characters = [
+            {
+                nameEn: "Constantine the Great & Helena", date: "c. 306 AD",
+                relEn: "Constantine the Great had a profound and highly influential relationship with his mother, Helena. Helena was originally a woman of very low social status who married the Roman officer Constantius. When Constantius was promoted, he was forced to divorce Helena. Because of this, Constantine spent much of his youth separated from his mother.",
+                eventEn: "When Constantine became Emperor in 306 AD, he brought his mother back to the royal court, giving her the highest official title of Augusta (Empress) and unlimited access to the treasury. Helena used this wealth to support his Christian policies, traveling to the Holy Land to build churches. Constantine’s loyalty restored her honour and helped shape the early Christian church.",
+                nameEl: "Μέγας Κωνσταντίνος & Ελένη", dateEl: "περ. 306 μ.Χ.",
+                relEl: "Η Ελένη είχε καταγωγή από πολύ χαμηλό κοινωνικό στρώμα. Ο πατέρας του Κωνσταντίνου την παράτησε για να παντρευτεί μια αριστοκράτισσα, με αποτέλεσμα ο Κωνσταντίνος να μεγαλώσει μακριά της.",
+                eventEl: "Όταν όμως έγινε αυτοκράτορας το 306 μ.Χ., την έφερε στο παλάτι, της έδωσε τον τίτλο της «Αυγούστας» (Αυτοκράτειρας) και πρόσβαση στο κρατικό ταμείο. Η Ελένη χρησιμοποίησε αυτά τα χρήματα για να χτίσει εκκλησίες στους Αγίους Τόπους. Η αφοσίωση του Κωνσταντίνου αποκατέστησε την τιμή της και βοήθησε να διαμορφωθεί ο πρώιμος Χριστιανισμός."
+            },
+            {
+                nameEn: "Justinian the Great & Vigilantia Senior", date: "c. 518 AD",
+                relEn: "Justinian I had a deep connection to his mother, Vigilantia. Born into a humble peasant family, Vigilantia was the sister of Justin I. Although Justinian was legally adopted by his uncle to become the official heir, he never forgot his biological mother.",
+                eventEn: "When his uncle shockingly became emperor in 518, Vigilantia remained a highly respected matriarch within the imperial family. Justinian was so devoted to her that he named his own sister Vigilantia, whose son eventually became Emperor Justin II. By proudly elevating his provincial mother's status instead of hiding his humble origins, Justinian showed a permanent loyalty.",
+                nameEl: "Ιουστινιανός Α' & Βιγιλαντία η πρεσβύτερη", dateEl: "περ. 518 μ.Χ.",
+                relEl: "Ο σπουδαίος αυτοκράτορας Ιουστινιανός είχε βαθύ δέσιμο με τη μητέρα του, Βιγιλαντία. Ήταν μια γυναίκα από φτωχή αγροτική οικογένεια.",
+                eventEl: "Αν και ο Ιουστινιανός υιοθετήθηκε νομικά από τον θείο του (τον αυτοκράτορα Ιουστίνο, που ανέβηκε στον θρόνο το 518) για να κληρονομήσει τον θρόνο, δεν έκρυψε ποτέ την ταπεινή καταγωγή του. Σεβόταν τόσο πολύ τη βιολογική του μητέρα που έδωσε το όνομά της στην αδελφή του."
+            },
+            {
+                nameEn: "Heraclius & Epiphania", date: "c. 610 AD",
+                relEn: "Heraclius owed much of his early success to the survival of his mother, Epiphania. Their relationship was defined by his deep concern for her safety during his rise to power.",
+                eventEn: "During a military rebellion to overthrow the cruel Emperor Phocas, Epiphania was arrested in Constantinople and locked inside a monastery to be used as a hostage. Fortunately, Heraclius had secret supporters inside the city who rescued Epiphania and smuggled her out safely. Relieved that his mother was finally safe, Heraclius launched a fearless naval assault on Constantinople in 610, successfully taking the throne.",
+                nameEl: "Ηράκλειος & Επιφανεία", dateEl: "περ. 610 μ.Χ.",
+                relEl: "Ο Ηράκλειος χρωστάει πολλά στη διάσωση της μητέρας του, Επιφανείας. Ένιωθε βαθιά ανησυχία για την ασφάλειά της κατά τη διάρκεια του αγώνα του για την εξουσία.",
+                eventEl: "Όταν ξεκίνησε επανάσταση για να ρίξει τον τύραννο Φωκά, ο Φωκάς φυλάκισε τη μητέρα του σε ένα μοναστήρι για να τον εκβιάσει. Ευτυχώς, υποστηρικτές του Ηράκλειου κατάφεραν να τη φυγαδεύσουν. Νιώθοντας τεράστια ανακούφιση που η μητέρα του ήταν πλέον ασφαλής, ο Ηράκλειος επιτέθηκε με το ναυτικό του στην Κωνσταντινούπολη το 610 με τρομερό θάρρος, παίρνοντας τον θρόνο."
+            },
+            {
+                nameEn: "Constantine VI & Irene of Athens", date: "c. 780 AD",
+                relEn: "Irene of Athens and her son, Emperor Constantine VI, had one of the most violent relationships in Byzantine history. Irene loved power and ruled alone, creating intense conflict when her son grew up.",
+                eventEn: "After Constantine's father died in 780, Irene became the regent. When Constantine grew up, Irene refused to step down. In 790, the army rebelled and made Constantine the sole emperor. However, in 797, Irene organised a conspiracy against her own son. She had him arrested and ordered his eyes to be brutally gouged out. He died shortly after from his wounds.",
+                nameEl: "Κωνσταντίνος ΣΤ' & Ειρήνη η Αθηναία", dateEl: "περ. 780 μ.Χ.",
+                relEl: "Αυτή είναι μια από τις πιο βίαιες σχέσεις στην ιστορία. Η Ειρήνη ανέλαβε την εξουσία (ως αντιβασίλισσα) όταν ο γιος της ήταν μόλις 9 ετών. Της άρεσε όμως τόσο πολύ η δύναμη, που αρνήθηκε να του δώσει τον θρόνο όταν εκείνος μεγάλωσε.",
+                eventEl: "Μετά από πολιτικές συγκρούσεις που ξεκίνησαν το 780, η Ειρήνη οργάνωσε μια αδίστακτη συνωμοσία ενάντια στο ίδιο της το παιδί: διέταξε να τον συλλάβουν και να τον τυφλώσουν. Ο Κωνσταντίνος πέθανε από τα τραύματά του, και η Ειρήνη κυβέρνησε μόνη της."
+            },
+            {
+                nameEn: "Theophilos & Euphrosyne", date: "c. 829 AD",
+                relEn: "Euphrosyne was the stepmother of Emperor Theophilos, but she acted as a true maternal figure to him. She was the second wife of his father, Michael II, and fully supported his transition to power.",
+                eventEn: "When Michael died in 829, Theophilos became emperor. To help him find a suitable wife, Euphrosyne organised a famous 'bride show,' inviting noble women to the palace so Theophilos could choose a bride. Once he was married to Empress Theodora and securely on the throne, Euphrosyne peacefully retired to a monastery.",
+                nameEl: "Θεόφιλος & Ευφροσύνη", dateEl: "περ. 829 μ.Χ.",
+                relEl: "Η Ευφροσύνη δεν ήταν η βιολογική του μητέρα, αλλά η μητριά του (δεύτερη σύζυγος του πατέρα του). Παρόλα αυτά, του στάθηκε σαν πραγματική μητέρα και στήριξε πλήρως την άνοδό του στην εξουσία.",
+                eventEl: "Όταν ο Θεόφιλος έγινε αυτοκράτορας το 829, εκείνη τον βοήθησε να οργανώσει τα περίφημα «καλλιστεία» της εποχής για να διαλέξει νύφη. Μόλις ο Θεόφιλος παντρεύτηκε και εδραιώθηκε στον θρόνο, η Ευφροσύνη αποσύρθηκε ειρηνικά σε μοναστήρι, δίνοντας ένα σπάνιο παράδειγμα υγιούς υποστήριξης."
+            },
+            {
+                nameEn: "Michael III & Theodora", date: "c. 842 AD",
+                relEn: "Theodora acted as regent for her son Michael III after his father's death. She controlled the government completely and tried to manage Michael’s personal life, even forcing him to marry a woman of her choice.",
+                eventEn: "As Michael grew older, he resented his mother’s strict control. In 856, he allied with his uncle, Bardas, to take power. Michael successfully overthrew his mother and forced her to live the rest of her life as a nun in a monastery, finally claiming the throne for himself.",
+                nameEl: "Μιχαήλ Γ' & Θεοδώρα", dateEl: "περ. 842 μ.Χ.",
+                relEl: "Η Θεοδώρα κυβερνούσε αντ' αυτού όταν ο Μιχαήλ ήταν παιδί. Ήταν πολύ αυστηρή και ήλεγχε τα πάντα, ακόμα και ποια γυναίκα θα παντρευτεί ο γιος της.",
+                eventEl: "Όταν ο Μιχαήλ μεγάλωσε, επαναστάτησε ενάντια στον ασφυκτικό της έλεγχο. Το 856 συμμάχησε με τον θείο του, ανέτρεψε τη μητέρα του και την ανάγκασε να περάσει το υπόλοιπο της ζωής της ως μοναχή, κατακτώντας επιτέλους μόνος του τον θρόνο."
+            },
+            {
+                nameEn: "Leo VI the Wise & Eudokia Ingerina", date: "c. 886 AD",
+                relEn: "The relationship between Leo VI and his mother, Eudokia Ingerina, was complicated by palace scandals. Eudokia was originally the mistress of Emperor Michael III before she was married to Basil I. There were always rumours that Basil I was not Leo's real father.",
+                eventEn: "Eudokia died when Leo was only 16 years old. Her death left Leo alone with Basil I, who hated him and often abused him. While Leo honoured his mother's memory, her complicated romantic history caused him great suffering during his youth before he took the throne in 886.",
+                nameEl: "Λέων ΣΤ' ο Σοφός & Ευδοκία Ιγγερίνα", dateEl: "περ. 886 μ.Χ.",
+                relEl: "Η μητέρα του Λέοντα, Ευδοκία, είχε ένα περίπλοκο παρελθόν με πολλά ερωτικά σκάνδαλα στο παλάτι. Υπήρχαν φήμες ότι ο πατέρας του δεν ήταν πραγματικά ο Βασίλειος Α'.",
+                eventEl: "Η Ευδοκία πέθανε όταν ο Λέων ήταν 16 ετών. Ο θάνατός της τον άφησε εντελώς απροστάτευτο απέναντι στον αυτοκράτορα Βασίλειο Α', ο οποίος τον μισούσε και τον κακομεταχειριζόταν συστηματικά. Ο Λέων υπέφερε πολύ μέχρι να πάρει τον θρόνο το 886."
+            },
+            {
+                nameEn: "Constantine VII Porphyrogenitus & Zoe Karbonopsina", date: "c. 914 AD",
+                relEn: "Zoe Karbonopsina fought aggressively to secure the throne for her young son, Constantine VII. She loved her son and wanted to protect his absolute right to rule.",
+                eventEn: "She became his regent in 914 and managed the empire's military campaigns. However, after military defeats against the Bulgarians, she lost the support of the army. In 919, the military commander Romanos Lekapenos took control of the government, married his daughter to Constantine, and forced Zoe into a monastery.",
+                nameEl: "Κωνσταντίνος Ζ' Πορφυρογέννητος & Ζωή Καρβονοψίνα", dateEl: "περ. 914 μ.Χ.",
+                relEl: "Η Ζωή πάλεψε με νύχια και με δόντια για να κρατήσει τον θρόνο για τον μικρό της γιο, τον Κωνσταντίνο. Ανέλαβε τα ηνία της αυτοκρατορίας και προσπάθησε να τον προστατέψει.",
+                eventEl: "Το 914 ανέλαβε την εξουσία. Ωστόσο, μετά από κάποιες βαριές στρατιωτικές ήττες από τους Βούλγαρους, έχασε τη στήριξη του στρατού. Το 919 ένας στρατηγός πήρε την εξουσία, πάντρεψε την κόρη του με τον Κωνσταντίνο και έκλεισε τη Ζωή με το ζόρι σε μοναστήρι."
+            },
+            {
+                nameEn: "Romanos II & Helena Lekapene", date: "c. 959 AD",
+                relEn: "When Romanos II became the ruler, his mother, Helena Lekapene, expected to guide her young and inexperienced son. However, Romanos was heavily influenced by his ambitious new wife, Theophano.",
+                eventEn: "In 959, to please his wife and gain independence, Romanos quickly pushed his mother out of power. He forced Helena and all of his sisters to leave the imperial palace and live as nuns in a convent, completely ending her political influence.",
+                nameEl: "Ρωμανός Β' & Ελένη Λεκαπηνή", dateEl: "περ. 959 μ.Χ.",
+                relEl: "Όταν ο Ρωμανός έγινε αυτοκράτορας, η μητέρα του, Ελένη, περίμενε ότι θα τον βοηθούσε να κυβερνήσει. Ο Ρωμανός, όμως, επηρεαζόταν απόλυτα από τη νέα, φιλόδοξη σύζυγό του, τη Θεοφανώ.",
+                eventEl: "Το 959, για να ευχαριστήσει τη γυναίκα του, ο Ρωμανός έδιωξε βίαια τη μητέρα του και τις αδελφές του από το παλάτι, αναγκάζοντάς τις να γίνουν μοναχές και διακόπτοντας κάθε πολιτική της επιρροή."
+            },
+            {
+                nameEn: "Basil II 'The Bulgar-Slayer' & Theophano", date: "c. 976 AD",
+                relEn: "Theophano was a controversial and politically dangerous mother. Because of his mother's scandalous choices and long absence, Basil II grew up without her direct influence.",
+                eventEn: "After her husband died, she eventually helped assassinate her second husband so her lover, John Tzimiskes, could become emperor. Instead of marrying her, John exiled Theophano. This chaotic childhood likely contributed to Basil becoming a very serious, strict, and independent emperor in 976 who never married.",
+                nameEl: "Βασίλειος Β' ο Βουλγαροκτόνος & Θεοφανώ", dateEl: "περ. 976 μ.Χ.",
+                relEl: "Η μητέρα του Βασιλείου, Θεοφανώ, ήταν μια αδίστακτη γυναίκα. Ο Βασίλειος μεγάλωσε χωρίς τη στοργή της, γεγονός που τον διαμόρφωσε σε έναν σκληρό και μοναχικό χαρακτήρα.",
+                eventEl: "Η Θεοφανώ συμμετείχε στη δολοφονία του δεύτερου συζύγου της για να βάλει στον θρόνο τον εραστή της. Τελικά εξορίστηκε. Αυτά τα τραυματικά παιδικά χρόνια έκαναν τον Βασίλειο, όταν ανέλαβε την εξουσία το 976, έναν απόλυτα ανεξάρτητο αυτοκράτορα που δεν παντρεύτηκε ποτέ."
+            },
+            {
+                nameEn: "Zoe Porphyrogenita & Michael V", date: "c. 1042 AD",
+                relEn: "Empress Zoe adopted Michael V to make him the official heir to the throne. However, Michael V was ungrateful and power-hungry.",
+                eventEn: "Shortly after becoming emperor in 1042, he betrayed his adopted mother and banished Zoe to an island. The citizens of Constantinople, who viewed Zoe as the 'mother of the empire,' started a violent revolution. The angry mob overthrew Michael and blinded him, bringing Zoe back to power.",
+                nameEl: "Ζωή η Πορφυρογέννητη & Μιχαήλ Ε'", dateEl: "περ. 1042 μ.Χ.",
+                relEl: "Η Αυτοκράτειρα Ζωή υιοθέτησε τον Μιχαήλ για να του εξασφαλίσει τον θρόνο. Εκείνος όμως αποδείχθηκε απίστευτα αχάριστος απέναντι στη θετή του μητέρα.",
+                eventEl: "Μόλις πήρε την εξουσία το 1042, εξόρισε τη θετή του μητέρα. Ο λαός της Κωνσταντινούπολης, όμως, που λάτρευε τη Ζωή, ξεκίνησε βίαιη επανάσταση. Το πλήθος τύφλωσε τον Μιχαήλ και έφερε τη Ζωή πίσω στο παλάτι θριαμβευτικά."
+            },
+            {
+                nameEn: "Henry IV & Agnes of Poitou", date: "c. 1056 AD",
+                relEn: "Agnes of Poitou became regent for her six-year-old son, Henry IV. She was a weak political leader, easily manipulated by German nobles.",
+                eventEn: "In 1062, the nobles kidnapped Henry IV from his mother by tricking him onto a boat. Agnes made no serious attempt to fight back and retired to a convent. This traumatic separation left Henry with a deep, lifelong hatred of the nobility.",
+                nameEl: "Ερρίκος Δ' & Αγνή του Πουατιέ", dateEl: "περ. 1056 μ.Χ.",
+                relEl: "Η Αγνή έγινε αντιβασίλισσα όταν ο γιος της, Ερρίκος, ήταν 6 ετών. Ήταν όμως αδύναμη πολιτικά και δεν μπορούσε να τον προστατέψει.",
+                eventEl: "Το 1062, Γερμανοί ευγενείς απήγαγαν τον μικρό βασιλιά μέσα από ένα πλοίο. Η Αγνή δεν πάλεψε να τον πάρει πίσω και αποσύρθηκε σε μοναστήρι. Το γεγονός αυτό έκανε τον Ερρίκο να μισεί βαθιά τους ευγενείς σε όλη του τη ζωή."
+            },
+            {
+                nameEn: "Isaac I Komnenos & Maria", date: "c. 1057 AD",
+                relEn: "Maria Erotikos was left alone to raise Isaac and his brother John when her husband died young. She made sure both of her sons received the best possible education and military training.",
+                eventEn: "She also maintained strong relationships with powerful military families. Maria’s careful guidance and dedication to her sons' careers provided Isaac with the skills and political connections he needed to successfully claim the imperial throne in 1057.",
+                nameEl: "Ισαάκιος Α' Κομνηνός & Μαρία", dateEl: "περ. 1057 μ.Χ.",
+                relEl: "Όταν έμεινε χήρα, η Μαρία αφιέρωσε τη ζωή της στο να μεγαλώσει σωστά τον Ισαάκιο. Του εξασφάλισε άριστη μόρφωση και στρατιωτική εκπαίδευση.",
+                eventEl: "Κράτησε στενές επαφές με ισχυρές οικογένειες. Χάρη στον στρατηγικό τρόπο που τον μεγάλωσε η μητέρα του, ο Ισαάκιος απέκτησε τα εφόδια και τις διασυνδέσεις για να καταλάβει τον θρόνο το 1057."
+            },
+            {
+                nameEn: "Alexios I Komnenos & Anna Dalassene", date: "c. 1081 AD",
+                relEn: "Emperor Alexios I had an incredibly close and trusting relationship with his mother, Anna Dalassene. Anna helped her son take the throne through her political connections.",
+                eventEn: "In 1081, when he had to leave the capital to fight wars, he issued a special decree giving his mother total control over the civil administration. He trusted her judgment completely, and she ruled efficiently on his behalf for nearly 20 years.",
+                nameEl: "Αλέξιος Α' Κομνηνός & Άννα Δαλασσηνή", dateEl: "περ. 1081 μ.Χ.",
+                relEl: "Ο Αλέξιος είχε τυφλή εμπιστοσύνη στη μητέρα του. Η Άννα ήταν πανέξυπνη και τον βοήθησε στρατηγικά να γίνει αυτοκράτορας.",
+                eventEl: "Από το 1081, κάθε φορά που ο Αλέξιος έλειπε σε εκστρατείες εναντίον των εχθρών του Βυζαντίου, άφηνε στη μητέρα του την απόλυτη εξουσία να διοικεί το κράτος. Εκείνη κυβέρνησε εξαιρετικά για σχεδόν 20 χρόνια."
+            },
+            {
+                nameEn: "John II Komnenos & Irene Doukaina", date: "c. 1118 AD",
+                relEn: "John II had a very strained relationship with his mother, Irene Doukaina. Irene favoured her oldest daughter, Anna, and wanted Anna’s husband to become emperor instead.",
+                eventEn: "When John’s father was dying in 1118, Irene secretly tried to persuade him to change his heir. Realising his mother was plotting against him, John had to sneak into his father's bedroom to secure the crown. Irene’s betrayal permanently damaged their relationship.",
+                nameEl: "Ιωάννης Β' Κομνηνός & Ειρήνη Δούκαινα", dateEl: "περ. 1118 μ.Χ.",
+                relEl: "Ο Ιωάννης είχε κακή σχέση με τη μητέρα του. Η Ειρήνη προτιμούσε ξεκάθαρα την κόρη της, την Άννα, και ήθελε τον γαμπρό της για τον θρόνο.",
+                eventEl: "Το 1118, ενώ ο πατέρας του Ιωάννη πέθαινε, η μητέρα του προσπαθούσε κρυφά να του αλλάξει γνώμη για τη διαδοχή. Ο Ιωάννης αναγκάστηκε να δράσει γρήγορα μπαίνοντας στο δωμάτιο του πατέρα του για να πάρει το στέμμα, ανακόπτοντας τη συνωμοσία."
+            },
+            {
+                nameEn: "Anna Komnene & Irene Doukaina", date: "c. 1118 AD",
+                relEn: "In contrast to her brother John II, Princess Anna Komnene had a deeply loyal relationship with her mother, Irene Doukaina. They shared the same political goals.",
+                eventEn: "Around 1118, they conspired together to overthrow John II. Even though their plot failed, their bond remained strong. They spent their later years together in a monastery, devoting themselves to studying history and literature.",
+                nameEl: "Άννα Κομνηνή & Ειρήνη Δούκαινα", dateEl: "περ. 1118 μ.Χ.",
+                relEl: "Αντίθετα με τον αδελφό της (Ιωάννη Β' Κομνηνό), η πριγκίπισσα Άννα λατρευόταν από τη μητέρα της και είχαν κοινούς πολιτικούς στόχους.",
+                eventEl: "Το 1118 συνωμότησαν για να πάρουν την εξουσία, αλλά απέτυχαν. Πέρασαν τα τελευταία χρόνια της ζωής τους μαζί σε ένα μοναστήρι, όπου μελετούσαν ιστορία και λογοτεχνία, έχοντας ένα ισχυρό πνευματικό δέσιμο."
+            },
+            {
+                nameEn: "Manuel I Komnenos & Irene of Hungary", date: "c. 1143 AD",
+                relEn: "Irene of Hungary was a quiet, modest, and highly religious mother who focused on charity. Although her son Manuel I grew up to be a very energetic and warlike emperor—the opposite of her personality—he deeply respected her.",
+                eventEn: "Upon becoming Emperor in 1143, he made sure her charitable projects were funded and honoured her memory by continuing to support the religious institutions she built, such as the Pantokrator Monastery.",
+                nameEl: "Μανουήλ Α' Κομνηνός & Ειρήνη της Ουγγαρίας", dateEl: "περ. 1143 μ.Χ.",
+                relEl: "Η μητέρα του Μανουήλ ήταν μια ήσυχη, ταπεινή γυναίκα που αφιέρωσε τη ζωή της στη φιλανθρωπία. Αν και ο Μανουήλ έγινε επιθετικός και πολεμοχαρής ηγέτης, τη σεβόταν απεριόριστα.",
+                eventEl: "Ως αυτοκράτορας (από το 1143) φρόντιζε να χρηματοδοτεί πάντα τα φιλανθρωπικά της έργα και να τιμά τη μνήμη της, ενισχύοντας τα ιδρύματα που εκείνη είχε δημιουργήσει, όπως τη Μονή Παντοκράτορος."
+            },
+            {
+                nameEn: "Philip II Augustus of France & Adela of Champagne", date: "c. 1180 AD",
+                relEn: "Philip II became King of France at 15. His mother, Adela of Champagne, immediately tried to use his youth to control the government. However, Philip was highly intelligent and fiercely independent.",
+                eventEn: "In 1180, to break her control, he married against his mother's wishes and formed alliances with her political enemies. Within a year, Philip had completely pushed his mother out of power.",
+                nameEl: "Φίλιππος Β' Αύγουστος & Αδέλα της Καμπανίας", dateEl: "περ. 1180 μ.Χ.",
+                relEl: "Ο Φίλιππος έγινε βασιλιάς της Γαλλίας μόλις 15 ετών. Η μητέρα του, η Αδέλα, προσπάθησε να εκμεταλλευτεί το νεαρό της ηλικίας του για να πάρει τον έλεγχο.",
+                eventEl: "Ο 15χρονος Φίλιππος ήταν πολύ έξυπνος. Το 1180, για να γλιτώσει από τον έλεγχό της, παντρεύτηκε ενάντια στη θέλησή της, συμμάχησε με τους πολιτικούς της αντιπάλους και την πέταξε εκτός εξουσίας μέσα σε έναν χρόνο."
+            },
+            {
+                nameEn: "Richard the Lionheart & Eleanor of Aquitaine", date: "c. 1189 AD",
+                relEn: "Eleanor of Aquitaine had an intense bond with her favourite child, King Richard I. When Richard spent his reign fighting in the Crusades, he trusted his mother to govern England.",
+                eventEn: "When Richard was captured and held for ransom, Eleanor worked tirelessly. She taxed the English people and personally traveled to Germany to secure his freedom.",
+                nameEl: "Ριχάρδος ο Λεοντόκαρδος & Ελεονώρα της Ακουιτανίας", dateEl: "περ. 1189 μ.Χ.",
+                relEl: "Η Ελεονώρα λάτρευε τον γιο της, τον διάσημο βασιλιά Ριχάρδο. Όταν εκείνος έφυγε για τις Σταυροφορίες, την άφησε υπεύθυνη στην Αγγλία.",
+                eventEl: "Όταν ο Ριχάρδος πιάστηκε αιχμάλωτος, η μητέρα του έκανε τα πάντα: έβαλε βαρείς φόρους στον λαό για να μαζέψει τα τεράστια λύτρα και ταξίδεψε η ίδια στη Γερμανία για να τον ελευθερώσει."
+            },
+            {
+                nameEn: "Frederick II & Constance of Sicily", date: "c. 1198 AD",
+                relEn: "Constance of Sicily died when her son, Frederick II, was only three, but her final actions shaped his life. She sought to protect him from political enemies.",
+                eventEn: "On her deathbed in 1198, she legally appointed Pope Innocent III as Frederick's official guardian. This arrangement protected the young boy's right to the Kingdom of Sicily during his vulnerable childhood, allowing him to survive and become powerful.",
+                nameEl: "Φρειδερίκος Β' & Κωνσταντία της Σικελίας", dateEl: "περ. 1198 μ.Χ.",
+                relEl: "Η Κωνσταντία πέθανε όταν ο Φρειδερίκος ήταν μόλις 3 ετών. Ωστόσο, η μητρική της προνοητικότητα προστάτεψε τη ζωή του.",
+                eventEl: "Λίγο πριν πεθάνει το 1198, έκανε μια ιδιοφυή πολιτική κίνηση: όρισε με διαθήκη τον Πάπα ως κηδεμόνα του παιδιού της. Αυτό προστάτευσε τον μικρό Φρειδερίκο από τους εχθρούς, επιτρέποντάς του να επιβιώσει και να γίνει αυτοκράτορας."
+            },
+            {
+                nameEn: "King John of England & Eleanor of Aquitaine", date: "c. 1199 AD",
+                relEn: "Eleanor's relationship with her youngest son, King John, was complex. Despite her age, she remained a fierce protector of his reign.",
+                eventEn: "When John took the throne in 1199 and faced a challenge from his nephew Arthur, Eleanor traveled across Europe to secure alliances for John. She successfully defended her lands in France, securing John's position. He relied heavily on her genius until her death.",
+                nameEl: "Βασιλιάς Ιωάννης της Αγγλίας & Ελεονώρα της Ακουιτανίας", dateEl: "περ. 1199 μ.Χ.",
+                relEl: "Μετά τον θάνατο του Ριχάρδου, η ηλικιωμένη Ελεονώρα στήριξε αποφασιστικά τον μικρότερο γιο της, τον Ιωάννη, για να κρατήσει τον θρόνο.",
+                eventEl: "Όταν ανέλαβε την εξουσία το 1199, η Ελεονώρα, παρότι πλησίαζε τα 80 της χρόνια, ταξίδεψε στην Ευρώπη εξασφαλίζοντας συμμαχίες και πολεμώντας για να τον προστατέψει από τους εχθρούς του."
+            },
+            {
+                nameEn: "Louis IX of France & Blanche of Castile", date: "c. 1226 AD",
+                relEn: "King Louis IX had one of the most dependent maternal relationships in medieval history. His mother, Blanche of Castile, was highly protective and controlling.",
+                eventEn: "She became his regent in 1226 when he was 12. She successfully defended his kingdom and maintained immense control over his life even after he became an adult. Louis deeply respected and feared her, frequently asking for her political advice.",
+                nameEl: "Λουδοβίκος Θ' & Λευκή της Καστίλης", dateEl: "περ. 1226 μ.Χ.",
+                relEl: "Η μητέρα του Λουδοβίκου τον προστάτεψε σκληρά όταν ανέβηκε στον θρόνο. Ήταν μια γυναίκα με τρομερό μυαλό αλλά υπερβολικά ελεγκτική.",
+                eventEl: "Ανέλαβε αντιβασίλισσα το 1226 (όταν αυτός ήταν 12). Ακόμα και όταν ο Λουδοβίκος ενηλικιώθηκε και παντρεύτηκε, εκείνη προσπαθούσε να τον κρατάει μακριά από τη σύζυγό του και συνέχισε να παρεμβαίνει στις πολιτικές του αποφάσεις."
+            },
+            {
+                nameEn: "Michael VIII Palaiologos & Theodora Angelina Palaiologina", date: "c. 1261 AD",
+                relEn: "Theodora was the mother of Michael VIII, the emperor who recaptured Constantinople. He owed his prestige entirely to her bloodline.",
+                eventEn: "It was through his mother that Michael inherited the prestigious 'Angelos' and 'Palaiologos' family names. In 1261, Michael used his mother's noble bloodline as his primary justification for taking the throne, showing that her heritage was the foundation of his legitimacy.",
+                nameEl: "Μιχαήλ Η' Παλαιολόγος & Θεοδώρα Δούκαινα Βατάτζαινα", dateEl: "περ. 1261 μ.Χ.",
+                relEl: "Ο Μιχαήλ, ο αυτοκράτορας που πήρε πίσω την Κωνσταντινούπολη, αντλούσε όλο του το κύρος από τη μητέρα του.",
+                eventEl: "Χρησιμοποιούσε τα βαριά επίθετα της οικογένειάς της («Άγγελος» και «Παλαιολόγος») για να αποδείξει στον λαό το 1261 ότι ήταν γαλαζοαίματος και είχε το νόμιμο δικαίωμα να κυβερνήσει το αναστηλωμένο Βυζάντιο."
+            },
+            {
+                nameEn: "Andronikos II Palaiologos & Theodora Doukaina Vatatzaina", date: "c. 1282 AD",
+                relEn: "Theodora Palaiologina was a deeply religious mother who strongly influenced her son, Andronikos II. She encouraged him to focus on religious matters.",
+                eventEn: "During his reign starting in 1282, he respected her greatly, and her focus on religion deeply shaped his own policies, though she also tried to interfere in politics, causing some tension.",
+                nameEl: "Ανδρόνικος Β' Παλαιολόγος & Θεοδώρα Παλαιολογίνα", dateEl: "περ. 1282 μ.Χ.",
+                relEl: "Η μητέρα του Ανδρόνικου ήταν μια βαθιά θρησκευόμενη γυναίκα που τον επηρέασε πάρα πολύ. Τον ενθάρρυνε να ασχοληθεί έντονα με την εκκλησία.",
+                eventEl: "Ο σεβασμός του στο πρόσωπό της ήταν τόσο μεγάλος, που κατά τη διάρκεια της βασιλείας του (από το 1282) ασχολήθηκε σχεδόν αποκλειστικά με εκκλησιαστικές διαμάχες, επηρεασμένος από εκείνη."
+            },
+            {
+                nameEn: "Andronikos III Palaiologos & Maria of Armenia (Rita)", date: "c. 1320s AD",
+                relEn: "Maria of Armenia had a tragic relationship with her son, Andronikos III. She found herself caught in the middle of a brutal family conflict.",
+                eventEn: "During the 1320s, a civil war broke out between Andronikos III and his grandfather. Maria tried desperately to act as a peacemaker, sending letters and begging them to stop. Her son ignored her pleas, and heartbroken by the violence, she retired to a monastery.",
+                nameEl: "Ανδρόνικος Γ' Παλαιολόγος & Μαρία της Αρμενίας (Ρίτα)", dateEl: "δεκαετία 1320 μ.Χ.",
+                relEl: "Όταν ξέσπασε εμφύλιος πόλεμος ανάμεσα στον Ανδρόνικο Γ' και τον παππού του, η μητέρα του βρέθηκε με τραγικό τρόπο στη μέση.",
+                eventEl: "Τη δεκαετία του 1320, προσπάθησε να λειτουργήσει ως ειρηνοποιός στέλνοντας γράμματα και ικετεύοντας τον γιο της να σταματήσει τον πόλεμο. Εκείνος την αγνόησε, και εκείνη, συντετριμμένη από την οικογενειακή βία, κλείστηκε σε μοναστήρι."
+            },
+            {
+                nameEn: "Edward III of England & Isabella of France", date: "c. 1327 AD",
+                relEn: "Edward III's relationship with his mother began with her protecting him but ended in rebellion. Isabella ruled as his regent with her lover, Roger Mortimer.",
+                eventEn: "Isabella overthrew her husband and placed the teenage Edward III on the throne in 1327. In 1330, at the age of 17, Edward staged a coup, executing Mortimer and forcing his mother to give up her power.",
+                nameEl: "Εδουάρδος Γ' & Ισαβέλλα της Γαλλίας", dateEl: "περ. 1327 μ.Χ.",
+                relEl: "Η Ισαβέλλα έριξε από τον θρόνο τον σύζυγό της και έβαλε στη θέση του τον έφηβο γιο της, Εδουάρδο. Κυβερνούσε αντ' αυτού μαζί με τον εραστή της.",
+                eventEl: "Το 1327 τον ανέβασε στον θρόνο. Ωστόσο, όταν ο Εδουάρδος έγινε 17 ετών (το 1330), επαναστάτησε εναντίον της: εκτέλεσε τον εραστή της και ανάγκασε τη μητέρα του να του παραδώσει επιτέλους την εξουσία."
+            },
+            {
+                nameEn: "John V Palaiologos & Anna of Savoy", date: "c. 1341 AD",
+                relEn: "Anna of Savoy was fiercely protective of her son, John V. Her deep love ultimately damaged the empire.",
+                eventEn: "When a nobleman tried to take control of the empire in 1341, Anna started a massive civil war to protect her young son's right to rule. She even pawned the Byzantine crown jewels to fund the army, leaving Byzantium weak and ruined.",
+                nameEl: "Ιωάννης Ε' Παλαιολόγος & Άννα της Σαβοΐας", dateEl: "περ. 1341 μ.Χ.",
+                relEl: "Στην προσπάθειά της να προστατέψει τον θρόνο του νεαρού γιου της από τους πολιτικούς αντιπάλους, η Άννα πήρε ακραίες αποφάσεις.",
+                eventEl: "Το 1341 ξεκίνησε έναν καταστροφικό εμφύλιο πόλεμο στο Βυζάντιο. Για να βρει χρήματα για τον στρατό της, έφτασε στο σημείο να βάλει ενέχυρο τα πολύτιμα πετράδια από το ίδιο το αυτοκρατορικό στέμμα, αφήνοντας το κράτος οικονομικά διαλυμένο."
+            },
+            {
+                nameEn: "Manuel II Palaiologos & Helena Kantakouzene", date: "c. 1391 AD",
+                relEn: "Manuel II shared a deeply respectful bond with his mother, Helena Kantakouzene. She provided strong moral support during difficult times.",
+                eventEn: "During his reign starting in 1391, even after she became a nun, Manuel frequently visited her for political and family advice. She helped maintain peace between Manuel and his brothers.",
+                nameEl: "Μανουήλ Β' Παλαιολόγος & Ελένη Καντακουζηνή", dateEl: "περ. 1391 μ.Χ.",
+                relEl: "Είχαν μια πανέμορφη και σεβαστική σχέση. Ακόμα και όταν η Ελένη έγινε μοναχή (πήρε το όνομα «Υπομονή»), ο Μανουήλ την εμπιστευόταν απόλυτα.",
+                eventEl: "Σε μια πολύ δύσκολη εποχή (από το 1391 και μετά) που οι Οθωμανοί απειλούσαν το Βυζάντιο, ο Μανουήλ την επισκεπτόταν συχνά για να της ζητήσει συμβουλές. Η μητέρα του τον βοηθούσε να κρατά την οικογένεια και τα αδέλφια του ενωμένα."
+            },
+            {
+                nameEn: "Charles VII of France & Isabeau of Bavaria", date: "c. 1420 AD",
+                relEn: "The relationship between Charles VII and his mother, Isabeau of Bavaria, was famously toxic and destructive.",
+                eventEn: "In 1420, she signed the Treaty of Troyes, declaring Charles illegitimate and handing the French crown over to the English. Charles was forced to fight a long war just to win back the kingdom his mother had given away.",
+                nameEl: "Κάρολος Ζ' της Γαλλίας & Ιζαμπώ της Βαυαρίας", dateEl: "περ. 1420 μ.Χ.",
+                relEl: "Μια εντελώς τοξική σχέση. Η Ιζαμπώ, στην ουσία, πούλησε τον ίδιο της τον γιο.",
+                eventEl: "Το 1420 υπέγραψε μια συνθήκη (Συνθήκη του Τρουά) με την οποία ανακήρυσσε τον γιο της νόθο, δίνοντας το στέμμα της Γαλλίας στον βασιλιά της Αγγλίας! Ο Κάρολος αναγκάστηκε να πολεμήσει σκληρά για χρόνια για να πάρει πίσω τη χώρα του."
+            },
+            {
+                nameEn: "John VIII Palaiologos & Helena Dragaš", date: "c. 1425 AD",
+                relEn: "John VIII relied heavily on his mother, Helena Dragaš. She was a woman who commanded respect and trust.",
+                eventEn: "While he spent long periods traveling to Western Europe for military help during his reign, he trusted his mother to manage the complex politics of Constantinople. She ensured the government remained stable and stopped arguments between John and his brothers.",
+                nameEl: "Ιωάννης Η' Παλαιολόγος & Ελένη Δραγάση", dateEl: "περ. 1425 μ.Χ.",
+                relEl: "Ο αυτοκράτορας Ιωάννης βασιζόταν απόλυτα στη μητέρα του, η οποία εξέπεμπε σεβασμό και σταθερότητα.",
+                eventEl: "Έκανε συχνά μεγάλα ταξίδια στη Δυτική Ευρώπη για να ζητήσει στρατιωτική βοήθεια κατά των Τούρκων. Όσο έλειπε, άφηνε τη μητέρα του, Ελένη, να διοικεί την Κωνσταντινούπολη. Εκείνη φρόντιζε να επικρατεί ειρήνη στο κράτος μέχρι να επιστρέψει."
+            },
+            {
+                nameEn: "Constantine XI Palaiologos & Helena Dragaš", date: "c. 1449 AD",
+                relEn: "Helena Dragaš was the mother of the last Byzantine Emperor, Constantine XI. Constantine admired her so much he used her family name.",
+                eventEn: "She acted as his regent in Constantinople until he arrived to take the throne in 1449. She remained his closest advisor and supporter until her death.",
+                nameEl: "Κωνσταντίνος ΙΑ' Παλαιολόγος & Ελένη Δραγάση", dateEl: "περ. 1449 μ.Χ.",
+                relEl: "Η Ελένη ήταν η μητέρα του τελευταίου αυτοκράτορα του Βυζαντίου. Ο Κωνσταντίνος την αγαπούσε τόσο πολύ που δίπλα στο όνομά του έβαζε πάντα το δικό της επίθετο («Δραγάσης»).",
+                eventEl: "Λειτούργησε ως αντιβασίλισσα το 1449, μέχρι ο Κωνσταντίνος να φτάσει στην Πόλη για να αναλάβει τον θρόνο. Μέχρι τον θάνατό της, λίγο πριν την Άλωση, ήταν η πιο στενή του φίλη και σύμβουλος."
+            },
+            {
+                nameEn: "Richard III of England & Cecily Neville", date: "c. 1483 AD",
+                relEn: "Cecily Neville had a strong, supportive relationship with her youngest son, Richard III. She backed him completely in his political ambitions.",
+                eventEn: "When Richard claimed the throne in 1483 by declaring his brother's children illegitimate, Cecily fully supported him, allowing him to use her home as his political headquarters.",
+                nameEl: "Ριχάρδος Γ' της Αγγλίας & Σεσίλυ Νέβιλ", dateEl: "περ. 1483 μ.Χ.",
+                relEl: "Η Σεσίλυ στήριξε πλήρως τον μικρότερο γιο της, Ριχάρδο, σε όλες του τις φιλοδοξίες.",
+                eventEl: "Όταν εκείνος αποφάσισε να πάρει τον θρόνο το 1483 (δηλώνοντας ότι τα ανίψια του δεν ήταν νόμιμα παιδιά, για να τους πάρει τη σειρά), η μητέρα του τον βοήθησε χωρίς δισταγμό. Του επέτρεψε μάλιστα να χρησιμοποιήσει το σπίτι της στο Λονδίνο ως το πολιτικό του αρχηγείο."
+            },
+            {
+                nameEn: "Henry VII of England & Margaret Beaufort", date: "c. 1485 AD",
+                relEn: "Margaret Beaufort dedicated her life to making her son, Henry VII, King of England. Despite being separated from him early on, she constantly plotted and arranged marriages for him.",
+                eventEn: "When Henry won the crown in 1485 at the Battle of Bosworth, they remained incredibly close, and she was treated almost as an equal ruler due to her lifelong sacrifices.",
+                nameEl: "Ερρίκος Ζ' της Αγγλίας & Μαργαρίτα Μπωφόρ", dateEl: "περ. 1485 μ.Χ.",
+                relEl: "Η Μαργαρίτα αφιέρωσε όλη της τη ζωή στο να κάνει τον γιο της βασιλιά. Παρόλο που χωρίστηκαν λόγω πολέμου όταν εκείνος ήταν μικρός, η μητέρα του δεν σταμάτησε να στέλνει χρήματα, να δωροδοκεί ευγενείς και να οργανώνει συμμαχίες.",
+                eventEl: "Όταν ο Ερρίκος έγινε επιτέλους βασιλιάς το 1485, της έδωσε τεράστια εξουσία ως αντάλλαγμα για τις θυσίες της, αντιμετωπίζοντάς την σχεδόν ως ισότιμη ηγεμόνα."
+            }
+        ];
+
+        let currentLang = 'en';
+        let currentRotation = 0;
+        let selectedCharacter = null;
+
+        const uiTexts = {
+            en: {
+                subtitle: "Letters of Eminent Men/Women to their Mothers.",
+                instructions: "<strong>Instructions:</strong> Spin the wheel to discover your assigned historical figure and their mother. Once the wheel stops, click on the name that appears.<br><br><span style='color: white; font-size: 1.1em;'><strong>Task:</strong> Write a letter to your mother with your personal news and wishes for Mother's Day. Take into account the historical event described.</span>",
+                spinBtn: "SPIN",
+                homeBtn: "HOME",
+                backBtn: "BACK",
+                printBtn: "PRINT TO PDF",
+                usefulLangBtn: "Useful Language",
+                eventTitle: "Historical Event",
+                taskSuffix: "Task: Write a letter to your mother with your personal news and wishes for Mother's Day. Take into account the historical event described.",
+                usefulLangContent: `
+                    <h3 style="margin-top: 0; color: var(--brick-red); font-family: 'Cinzel', serif;">Helpful Phrases for your Letter</h3>
+                    <strong>Greeting:</strong><br>
+                    • Dearest Mother, / My beloved Mother,<br><br>
+                    <strong>Opening:</strong><br>
+                    • I hope this letter finds you well.<br>
+                    • I am writing to tell you about...<br><br>
+                    <strong>Connecting to the Event:</strong><br>
+                    • I am sure you remember when...<br>
+                    • A lot has changed since the time...<br><br>
+                    <strong>Mother's Day Wishes:</strong><br>
+                    • Happy Mother's Day!<br>
+                    • Thank you for everything you have done for me.<br>
+                    • I am so grateful to have you in my life.<br><br>
+                    <strong>Closing:</strong><br>
+                    • With all my love, / Yours always,<br>
+                    • [Your chosen historical name]
+                `
+            },
+            el: {
+                subtitle: "Επιστολές Επιφανών Ανδρών/Γυναικών στις Μητέρες τους.",
+                instructions: "<strong>Οδηγίες:</strong> Γύρισε τον τροχό για να ανακαλύψεις το ιστορικό πρόσωπο που σου κληρώθηκε και τη μητέρα του. Μόλις σταματήσει ο τροχός, κάνε κλικ στο όνομα που θα εμφανιστεί.<br><br><span style='color: white; font-size: 1.1em;'><strong>Εργασία:</strong> Γράψε μια επιστολή στη μητέρα σου με τα προσωπικά σου νέα και τις ευχές σου για τη Γιορτή της Μητέρας. Λάβε υπόψη το ιστορικό γεγονός που περιγράφεται.</span>",
+                spinBtn: "ΓΥΡΙΣΕ",
+                homeBtn: "ΑΡΧΙΚΗ",
+                backBtn: "ΠΙΣΩ",
+                printBtn: "ΕΚΤΥΠΩΣΗ (PDF)",
+                usefulLangBtn: "Χρήσιμες Φράσεις",
+                eventTitle: "Ιστορικό Γεγονός",
+                taskSuffix: "Εργασία: Γράψε μια επιστολή στη μητέρα σου με τα προσωπικά σου νέα και τις ευχές σου για τη Γιορτή της Μητέρας. Λάβε υπόψη το ιστορικό γεγονός που περιγράφεται.",
+                usefulLangContent: `
+                    <h3 style="margin-top: 0; color: var(--brick-red); font-family: 'Cinzel', serif;">Λεξιλόγιο για την Επιστολή σου</h3>
+                    <strong>Χαιρετισμός:</strong><br>
+                    • Πολυαγαπημένη μου μητέρα, / Αγαπημένη μου μητέρα,<br><br>
+                    <strong>Εισαγωγή:</strong><br>
+                    • Ελπίζω να είσαι καλά και να έχεις την υγεία σου.<br>
+                    • Σου γράφω για να σου πω τα νέα μου...<br><br>
+                    <strong>Σύνδεση με το Γεγονός:</strong><br>
+                    • Είμαι σίγουρος/η πως θυμάσαι όταν...<br>
+                    • Πολλά έχουν αλλάξει από τον καιρό που...<br><br>
+                    <strong>Ευχές για τη Γιορτή:</strong><br>
+                    • Χρόνια πολλά για τη γιορτή της μητέρας!<br>
+                    • Σε ευχαριστώ για όλα όσα έκανες και κάνεις για εμένα.<br>
+                    • Είμαι πολύ τυχερός/η που σε έχω μητέρα μου.<br><br>
+                    <strong>Κλείσιμο:</strong><br>
+                    • Με όλη μου την αγάπη, / Με σεβασμό,<br>
+                    • [Το ιστορικό όνομα που σου έτυχε]
+                `
+            }
+        };
+
+        function startGame(lang) {
+            currentLang = lang;
+            
+            document.getElementById('sub-title').innerText = uiTexts[lang].subtitle;
+            document.getElementById('dynamic-instructions').innerHTML = uiTexts[lang].instructions;
+            
+            document.getElementById('spin-btn').innerText = uiTexts[lang].spinBtn;
+            document.getElementById('home-btn-1').innerText = uiTexts[lang].homeBtn;
+            document.getElementById('home-btn-2').innerText = uiTexts[lang].homeBtn;
+            document.getElementById('back-btn').innerText = uiTexts[lang].backBtn;
+            document.getElementById('print-btn').innerText = uiTexts[lang].printBtn;
+            
+            document.getElementById('useful-lang-btn').innerText = uiTexts[lang].usefulLangBtn;
+            document.getElementById('useful-lang-box').innerHTML = uiTexts[lang].usefulLangContent;
+
+            document.getElementById('footer-en').classList.remove('active');
+            document.getElementById('footer-el').classList.remove('active');
+            document.getElementById(`footer-${lang}`).classList.add('active');
+            
+            document.getElementById('lang-screen').classList.remove('active');
+            document.getElementById('game-screen').classList.add('active');
+            
+            document.getElementById('result-name').style.visibility = 'hidden';
+            document.getElementById('spin-btn').disabled = false;
+            
+            document.getElementById('useful-lang-box').classList.remove('active');
+        }
+
+        function spinWheel() {
+            const wheel = document.getElementById('wheel');
+            const resultDisplay = document.getElementById('result-name');
+            const spinBtn = document.getElementById('spin-btn');
+            
+            resultDisplay.style.visibility = 'hidden';
+            spinBtn.disabled = true;
+
+            const randomDegree = Math.floor(Math.random() * 360) + 1440; 
+            currentRotation += randomDegree;
+            
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+            const randomIndex = Math.floor(Math.random() * characters.length);
+            selectedCharacter = characters[randomIndex];
+
+            setTimeout(() => {
+                const nameToShow = currentLang === 'en' ? selectedCharacter.nameEn : selectedCharacter.nameEl;
+                resultDisplay.innerText = nameToShow; 
+                resultDisplay.style.visibility = 'visible';
+                spinBtn.disabled = false;
+            }, 3000);
+        }
+
+        function showCard() {
+            if (!selectedCharacter) return;
+
+            const title = currentLang === 'en' ? selectedCharacter.nameEn : selectedCharacter.nameEl;
+            const rel = currentLang === 'en' ? selectedCharacter.relEn : selectedCharacter.relEl;
+            const eventText = currentLang === 'en' ? selectedCharacter.eventEn : selectedCharacter.eventEl;
+            const date = currentLang === 'en' ? selectedCharacter.date : selectedCharacter.dateEl;
+            
+            document.getElementById('card-title').innerText = title;
+            document.getElementById('card-rel').innerText = rel;
+            
+            document.getElementById('card-event-title').innerText = `${uiTexts[currentLang].eventTitle} (${date})`;
+            document.getElementById('card-event-text').innerText = eventText;
+
+            document.getElementById('card-task').innerText = uiTexts[currentLang].taskSuffix;
+            
+            document.getElementById('useful-lang-box').classList.remove('active');
+
+            document.getElementById('game-screen').classList.remove('active');
+            document.getElementById('card-screen').classList.add('active');
+        }
+
+        function goBack() {
+            document.getElementById('card-screen').classList.remove('active');
+            document.getElementById('game-screen').classList.add('active');
+        }
+
+        function goHome() {
+            document.getElementById('card-screen').classList.remove('active');
+            document.getElementById('game-screen').classList.remove('active');
+            document.getElementById('lang-screen').classList.add('active');
+            document.getElementById('result-name').style.visibility = 'hidden';
+            document.getElementById('sub-title').innerText = "Επιστολές Επιφανών Ανδρών/Γυναικών στις Μητέρες τους. / Letters of Eminent Men/Women to their Mothers.";
+            
+            document.getElementById('footer-el').classList.remove('active');
+            document.getElementById('footer-en').classList.add('active');
+        }
+        
+        function toggleUsefulLang() {
+            const box = document.getElementById('useful-lang-box');
+            box.classList.toggle('active');
+        }
+
+        function triggerPrint() {
+            const box = document.getElementById('useful-lang-box');
+            if (!box.classList.contains('active')) {
+                box.classList.add('active');
+            }
+            
+            setTimeout(() => {
+                window.print();
+            }, 300);
+        }
+    </script>
+</body>
+</html>
